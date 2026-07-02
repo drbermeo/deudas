@@ -149,4 +149,302 @@
         </div>
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Monto Inicial ($)</label>
-          <input type="
+          <input type="number" id="debt-amount" step="any" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all font-mono">
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Categoría de Deuda</label>
+          <select id="debt-category" class="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+            <option value="Tarjeta">Tarjeta de Crédito</option>
+            <option value="Bancaria">Crédito Bancario</option>
+            <option value="Personal">Préstamo Personal</option>
+            <option value="Servicios">Servicios / Factura</option>
+            <option value="Estudios">Educación / Crédito</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-rose-500/10">
+            Registrar Deuda
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 114 0v2m-4 0h4m-4 0H5m12 0h2"/></svg>
+            Tus Deudas Activas
+          </h3>
+        </div>
+        <div id="debts-container" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Historial de Operaciones
+          </h3>
+        </div>
+        <div class="bg-slate-900/40 border border-slate-900 rounded-2xl p-4">
+          <div class="max-h-[500px] overflow-y-auto space-y-3 pr-2" id="history-container"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal-payment" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl transform scale-95 transition-all duration-300" id="modal-content">
+      <div class="flex justify-between items-start">
+        <div>
+          <h4 class="text-base font-bold text-slate-100" id="modal-debt-name">Amortizar o Descontar</h4>
+          <p class="text-xs text-slate-400">Ingresa un abono de capital o un descuento negociado</p>
+        </div>
+        <button onclick="closePaymentModal()" class="p-1.5 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-900 text-xs font-mono">
+        <div>
+          <span class="text-slate-500 block text-[10px]">Deuda Original:</span>
+          <span class="font-bold text-slate-300" id="modal-stat-initial">$0.00</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block text-[10px]">Saldo Pendiente:</span>
+          <span class="font-bold text-rose-400" id="modal-stat-pending">$0.00</span>
+        </div>
+      </div>
+
+      <form id="form-payment" onsubmit="handleApplyPayment(event)" class="space-y-4">
+        <input type="hidden" id="modal-debt-id">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Monto de la Acción ($)</label>
+          <input type="number" id="payment-amount" step="any" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all font-mono">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tipo de Reducción</label>
+            <select id="payment-type" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+              <option value="abono">Abono (Pago de caja)</option>
+              <option value="descuento">Descuento (Condonación)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Fecha</label>
+            <input type="date" id="payment-date" required class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nota de la Transacción</label>
+          <input type="text" id="payment-notes" placeholder="Ej. Pago quincena, descuento intereses..." class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+        </div>
+        <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-lg transition-all shadow-lg shadow-indigo-600/10">
+          Procesar Transacción
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-900 py-6 px-6 text-center text-xs text-slate-500 mt-auto">
+    <p>© 2026 DebtFlow Core System. Almacenamiento local seguro.</p>
+  </footer>
+
+  <script>
+    const LOCAL_STORAGE_KEY = 'debtflow_engine_state_v2';
+    const SEED_DATA = {
+      debts: [
+        { id: 'd1', name: 'Tarjeta de Crédito Visa', initialAmount: 1500, category: 'Tarjeta', dateCreated: '2026-05-10' },
+        { id: 'd2', name: 'Préstamo Laptop de Trabajo', initialAmount: 1200, category: 'Personal', dateCreated: '2026-06-01' }
+      ],
+      transactions: [
+        { id: 't1', debtId: 'd1', amount: 300, type: 'abono', date: '2026-05-15', notes: 'Pago ordinario mensual' },
+        { id: 't2', debtId: 'd1', amount: 100, type: 'descuento', date: '2026-05-20', notes: 'Descuento por pronto pago' }
+      ]
+    };
+
+    let state = { debts: [], transactions: [] };
+
+    function saveState() {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+      state = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(SEED_DATA));
+      if(!stored) saveState();
+    }
+
+    function triggerToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      const indicator = document.getElementById('toast-indicator');
+      toast.className = 'fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl border shadow-2xl transition-all duration-300';
+      if (type === 'error') toast.classList.add('bg-rose-950/80', 'border-rose-500/50', 'text-rose-200');
+      else toast.classList.add('bg-emerald-950/80', 'border-emerald-500/50', 'text-emerald-200');
+      text.textContent = message;
+      toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => { toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none'); }, 3000);
+    }
+
+    function exportData() {
+      const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(state, null, 2))}`;
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute('href', jsonString);
+      downloadAnchor.setAttribute('download', `debtflow_backup.json`);
+      downloadAnchor.click();
+      triggerToast('Respaldo exportado.');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.debts && parsed.transactions) {
+            state = parsed; saveState(); renderApp();
+            triggerToast('Datos importados correctamente.');
+          }
+        } catch (err) { triggerToast('Error al importar archivo.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleAddDebt(e) {
+      e.preventDefault();
+      const name = document.getElementById('debt-name').value.trim();
+      const amount = parseFloat(document.getElementById('debt-amount').value);
+      const category = document.getElementById('debt-category').value;
+      state.debts.unshift({ id: 'd-' + Date.now(), name, initialAmount: amount, category, dateCreated: new Date().toISOString().split('T')[0] });
+      saveState(); renderApp();
+      document.getElementById('form-add-debt').reset();
+      triggerToast('Deuda registrada.');
+    }
+
+    function deleteDebt(id) {
+      state.debts = state.debts.filter(d => d.id !== id);
+      state.transactions = state.transactions.filter(t => t.debtId !== id);
+      saveState(); renderApp();
+      triggerToast('Obligación eliminada.');
+    }
+
+    function openPaymentModal(debtId) {
+      const debt = state.debts.find(d => d.id === debtId);
+      const calc = getDebtCalculations(debtId);
+      document.getElementById('modal-debt-id').value = debtId;
+      document.getElementById('modal-debt-name').textContent = `Amortizar: ${debt.name}`;
+      document.getElementById('modal-stat-initial').textContent = `$${debt.initialAmount.toFixed(2)}`;
+      document.getElementById('modal-stat-pending').textContent = `$${calc.pending.toFixed(2)}`;
+      document.getElementById('form-payment').reset();
+      document.getElementById('payment-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-payment').classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('modal-payment').classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function handleApplyPayment(e) {
+      e.preventDefault();
+      const debtId = document.getElementById('modal-debt-id').value;
+      const amount = parseFloat(document.getElementById('payment-amount').value);
+      const type = document.getElementById('payment-type').value;
+      const date = document.getElementById('payment-date').value;
+      const notes = document.getElementById('payment-notes').value.trim();
+      const calc = getDebtCalculations(debtId);
+
+      if (amount > calc.pending) { triggerToast('El monto supera el saldo.', 'error'); return; }
+
+      state.transactions.unshift({ id: 't-' + Date.now(), debtId, amount, type, date, notes: notes || (type === 'abono' ? 'Abono ordinario' : 'Descuento') });
+      saveState(); closePaymentModal(); renderApp();
+      triggerToast('Transacción registrada.');
+    }
+
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState(); renderApp();
+      triggerToast('Transacción eliminada.');
+    }
+
+    function getDebtCalculations(debtId) {
+      const debt = state.debts.find(d => d.id === debtId);
+      let payments = 0, discounts = 0;
+      state.transactions.filter(t => t.debtId === debtId).forEach(t => {
+        if (t.type === 'abono') payments += t.amount;
+        if (t.type === 'descuento') discounts += t.amount;
+      });
+      const pending = Math.max(0, debt.initialAmount - payments - discounts);
+      return { initial: debt.initialAmount, payments, discounts, pending, progress: ((debt.initialAmount - pending) / debt.initialAmount) * 100 };
+    }
+
+    function renderApp() {
+      let ti = 0, tp = 0, td = 0;
+      state.debts.forEach(d => ti += d.initialAmount);
+      state.transactions.forEach(t => { if (t.type === 'abono') tp += t.amount; else td += t.amount; });
+      const tr = Math.max(0, ti - tp - td);
+      const prog = ti > 0 ? ((ti - tr) / ti) * 100 : 0;
+
+      document.getElementById('stat-total-initial').textContent = `$${ti.toFixed(2)}`;
+      document.getElementById('stat-total-payments').textContent = `$${tp.toFixed(2)}`;
+      document.getElementById('stat-total-discounts').textContent = `$${td.toFixed(2)}`;
+      document.getElementById('stat-total-remaining').textContent = `$${tr.toFixed(2)}`;
+      document.getElementById('stat-progress-bar').style.width = `${prog}%`;
+      document.getElementById('stat-progress-label').textContent = `${Math.round(prog)}% liquidado`;
+
+      const dc = document.getElementById('debts-container'); dc.innerHTML = '';
+      if(state.debts.length === 0) dc.innerHTML = '<div class="p-8 text-center text-slate-500 italic">No hay deudas.</div>';
+      else {
+        state.debts.forEach(d => {
+          const c = getDebtCalculations(d.id);
+          const settled = c.pending <= 0;
+          const el = document.createElement('div');
+          el.className = `p-5 rounded-2xl border ${settled ? 'bg-emerald-950/10 border-emerald-900/40' : 'bg-slate-900/40 border-slate-900'}`;
+          el.innerHTML = `
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">${d.category}</span>
+                <h4 class="text-sm font-bold text-slate-200 mt-2">${d.name}</h4>
+              </div>
+              <button onclick="deleteDebt('${d.id}')" class="text-slate-600 hover:text-rose-400">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3 text-xs font-mono border-t border-b border-slate-800 py-2">
+              <div><span class="text-slate-500 block text-[9px]">INICIAL</span>$${d.initialAmount}</div>
+              <div><span class="text-slate-500 block text-[9px]">PAGADO</span>$${(c.payments+c.discounts)}</div>
+              <div><span class="text-slate-500 block text-[9px]">RESTANTE</span>$${c.pending}</div>
+            </div>
+            <button ${settled ? 'disabled' : ''} onclick="openPaymentModal('${d.id}')" class="w-full mt-3 py-1.5 rounded-lg text-xs bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 disabled:opacity-30">Amortizar / Descuento</button>
+          `;
+          dc.appendChild(el);
+        });
+      }
+
+      const hc = document.getElementById('history-container'); hc.innerHTML = '';
+      if(state.transactions.length === 0) hc.innerHTML = '<div class="text-center py-4 text-slate-500 text-xs">Sin movimientos.</div>';
+      else {
+        state.transactions.forEach(t => {
+          const debt = state.debts.find(d => d.id === t.debtId);
+          const item = document.createElement('div');
+          item.className = "p-3 bg-slate-950 rounded-xl border border-slate-900 flex justify-between items-center text-xs";
+          item.innerHTML = `
+            <div>
+              <span class="text-[9px] px-1 py-0.2 rounded ${t.type==='abono'?'bg-indigo-500/10 text-indigo-400':'bg-emerald-500/10 text-emerald-400'}">${t.type.toUpperCase()}</span>
+              <p class="font-bold text-slate-300 mt-1">${debt?debt.name:'Deuda Eliminada'}</p>
+              <p class="text-slate-500 text-[11px]">${t.notes}</p>
+            </div>
+            <div class="text-right">
+              <span class="font-mono font-bold">-$${t.amount}</span>
+              <button onclick="deleteTransaction('${t.id}')" class="block text-[10px] text-slate-600 hover:text-rose-400 mt-1">Eliminar</button>
+            </div>
+          `;
+          hc.appendChild(item);
+        });
+      }
+    }
+
+    window.onload = function() { loadState(); renderApp(); };
+  </script>
+</body>
+</html>
